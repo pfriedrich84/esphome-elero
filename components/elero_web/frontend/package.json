@@ -9,11 +9,11 @@
     "build": "vite build && node scripts/generate_header.mjs"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
-    "@tailwindcss/vite": "^4.3.3",
-    "svelte": "^5.57.3",
-    "tailwindcss": "^4.3.3",
-    "vite": "^8.3.5",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "svelte": "^5.59.2",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.0",
     "vite-plugin-singlefile": "^2.3.4"
   },
   "dependencies": {
