@@ -3,12 +3,25 @@
 import asyncio
 from unittest.mock import AsyncMock, Mock
 
+import pytest
 from conftest import make_time_period
+from esphome.components import esp32
+from esphome.const import KEY_CORE, KEY_TARGET_FRAMEWORK, KEY_TARGET_PLATFORM
 
 from components import elero
 
 
-def test_radiolib_version_and_cc1101_build_flags(monkeypatch):
+@pytest.mark.parametrize("framework", ["esp-idf", "arduino"])
+def test_radiolib_version_and_cc1101_build_flags(monkeypatch, framework):
+    excluded = {"esp_driver_ledc", "esp_driver_i2s"}
+    monkeypatch.setattr(
+        elero.CORE,
+        "data",
+        {
+            KEY_CORE: {KEY_TARGET_FRAMEWORK: framework, KEY_TARGET_PLATFORM: "esp32"},
+            esp32.KEY_ESP32: {esp32.KEY_EXCLUDE_COMPONENTS: excluded},
+        },
+    )
     libraries = []
     flags = []
     monkeypatch.setattr(elero.cg, "new_Pvariable", Mock())
@@ -38,6 +51,8 @@ def test_radiolib_version_and_cc1101_build_flags(monkeypatch):
         )
     )
 
+    assert ("esp_driver_ledc" in excluded) == (framework == "arduino")
+    assert "esp_driver_i2s" in excluded
     assert ("jgromes/RadioLib", "8.0.0") in libraries
     assert ("SPI", None) in libraries  # Arduino framework SPI include path
     assert "-DRADIOLIB_EXCLUDE_CC1101=1" not in flags

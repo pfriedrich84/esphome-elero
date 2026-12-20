@@ -3,8 +3,8 @@ import logging
 import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome import pins
+from esphome.components import esp32, spi
 from esphome.components import sensor as esphome_sensor
-from esphome.components import spi
 from esphome.const import (
     CONF_ID,
     STATE_CLASS_MEASUREMENT,
@@ -238,6 +238,10 @@ async def to_code(config):
     if CONF_DISPATCH_LATENCY_SENSOR in config:
         sens = await esphome_sensor.new_sensor(config[CONF_DISPATCH_LATENCY_SENSOR])
         cg.add(var.set_dispatch_latency_sensor(sens))
+
+    # RadioLib's EspHal.cpp includes driver/ledc.h even without a YAML LEDC output.
+    if CORE.is_esp32 and CORE.target_framework == "esp-idf":
+        esp32.include_builtin_idf_component("esp_driver_ledc")
 
     # Add RadioLib as PlatformIO library dependency.
     # RadioLib's Module.h includes <SPI.h> when RADIOLIB_BUILD_ARDUINO is defined.
